@@ -54,6 +54,17 @@ version changes behaviour, update this file.
 - Previous / next / finish / quit; the result screen lists the missed ones.
 - Per question: attempts, correct count, last result, time.
 
+- Question types: multiple choice, several right answers, put in order (tap the steps), match (drop-down per row), open.
+  Partly right answers show a percentage and count as missed. Filter "Multiple-answer, order and matching only".
+
+## Mock exam (only with `mock` in course.json)
+- Full exam with or without timer, or a short version; questions divided over the lectures as in `dist`. New exams use
+  questions not yet seen in a mock exam first.
+- During the exam: no feedback, previous/next, question grid, flag for later. The clock stops when the page is left and
+  the running exam survives a reload; time up hands it in automatically.
+- Result: points, pass or not, bar per topic, every question with your answer, the right answer and the explanation,
+  and a practice run of the missed questions. Answers also count for the normal progress. The dashboard shows recent results.
+
 ## Exam bank
 - One panel per source with `bank` in course.json (grouped by the first source tag): every question with tag,
   latest result and "Practise".

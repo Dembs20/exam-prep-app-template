@@ -50,7 +50,7 @@ add a lab: sliders on the left, plot and live read-out with rendered formulas on
     python3 tools/build.py courses/<name>
     python3 tools/test_render.py dist/<name>/<standalone>.html --shots shots/
 - Fix every ERROR; read the warnings. Look at the screenshots of each lecture at 1300 px and 420 px.
-- Publish `dist/<name>/index.html` as an artifact (keep the same file path in the conversation so the URL stays;
+- Publish `dist/<name>/index.html` (or `page.html` when the tool asks for a complete HTML document) as an artifact (keep the same file path in the conversation so the URL stays;
   from another conversation read the artifact first and publish to its URL). Send the standalone file too.
 - Commit the course folder to the template repository: the cloud workspace is temporary.
 

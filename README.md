@@ -6,7 +6,8 @@ lecture recordings, a quiz built from past exam and homework questions (each tag
 and progress tracking per section, lecture and question. One HTML file, works offline, shareable.
 
 The first full course built with it is `courses/network-science` (TU Delft EE4C06). It is kept as the
-reference for content depth and style; `courses/example` is a two-lecture demo of every feature.
+reference for content depth and style; `courses/vca-vol` (Dutch, VCA-VOL safety exam) shows a translated interface, the
+mock exam and the multi/order/match question types; `courses/example` is a two-lecture demo of every feature.
 
 ## Quick start
 
@@ -26,6 +27,7 @@ mathjax@3.2.2 from npm into `tools/vendor/` (not committed).
       widgets-core.html    helpers for interactive labs (plot, TeX labels, eigen-decomposition, ...)
       settings.html        themes, fonts, text size, highlighting + notes, bottom-right menu
       app.html             views, progress, quiz, definitions, navigation
+      lang/                translations of the interface (nl.json)
     courses/<course>/      one folder per course: course.json + content files
     tools/
       build.py             assemble a course into the two HTML files

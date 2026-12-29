@@ -4,6 +4,7 @@
 //   type    'mc' (graded automatically) or 'open' (show the solution, the student grades themselves)
 //   src     where it was asked: [{k:'exam'|'hw'|'lec'|'rec', r:'label shown on the tag'}, ...]; the first entry decides the group
 //   q       question text (HTML + LaTeX)
+//   type    also 'multi' (ans:[...]), 'order' (o in the right order) and 'match' (o:[[left,right],...])
 //   o, ans  options and the index of the correct one (write the correct one first and use ans:0; options are shuffled on screen)
 //   a       explanation / worked solution
 const QUESTIONS=[
@@ -21,5 +22,11 @@ const QUESTIONS=[
 {id:'r01',lec:'l2',sec:'l2s1',type:'mc',src:[{k:'rec',r:'In class, rec. 2 at 15:10'}],
  q:R`Which average power does \(x(t)=4\sin(2\pi\cdot50t)\) have?`,
  o:[R`8`,R`16`,R`4`,R`2`],ans:0,
- a:R`For a sine \(P=A^2/2=16/2=8\), independent of the frequency.`}
+ a:R`For a sine \(P=A^2/2=16/2=8\), independent of the frequency.`},
+{id:'c02',lec:'l1',sec:'l1s2',type:'multi',src:[{k:'lec',r:'Lecture 1'}],
+ q:R`Which tones are aliased when sampled at \(f_s=10\) Hz?`,o:[R`6 Hz`,R`9 Hz`,R`2 Hz`,R`4 Hz`],ans:[0,1],a:R`Everything above \(f_s/2=5\) Hz folds back.`},
+{id:'c03',lec:'l1',sec:'l1s1',type:'order',src:[{k:'lec',r:'Lecture 1'}],
+ q:R`Put the steps of digitising a signal in order.`,o:[R`Filter out frequencies above \(f_s/2\)`,R`Sample every \(T_s\)`,R`Store the samples`],a:R`Filtering must come first: after sampling an alias cannot be recognised.`},
+{id:'c04',lec:'l2',sec:'l2s1',type:'match',src:[{k:'lec',r:'Lecture 2'}],
+ q:R`Which measure fits the signal?`,o:[['Single pulse','Energy'],['Sine','Average power']],a:R`A periodic signal has infinite energy, so its size is given by the average power.`}
 ];

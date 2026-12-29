@@ -85,7 +85,7 @@ function dashboard(){
  +'<div class="panel"><div class="stat">'+ring(overall)+'<div><div class="eyebrow">Overall</div><div style="font-size:1.4rem;font-weight:600">'+overall+'% complete</div><div class="hint num">'+rdSec+'/'+totSec+' sections understood · '+ok+'/'+Q.length+' questions mastered · '+bad+' to revisit</div><div class="pill-row"><a class="btn primary small" href="#lectures" data-golec="'+last.id+'">Continue: L'+last.num+(nextSec?' · '+esc(nextSec.title):'')+'</a><a class="btn small" href="#quiz">Quiz me</a></div></div></div></div>'
  +'<div class="panel"><div class="eyebrow">Exam coverage</div><p class="hint">Mastered = answered correctly on the latest attempt.</p>'+cover+'</div></div>'
  +'<div class="grid g2" style="margin-top:14px"><div class="panel"><div class="eyebrow">Lectures</div>'+LECTURES.map(l=>{const s=lecStats(l);return '<div class="lecrow"><div><a href="#lectures" data-golec="'+l.id+'">'+l.num+'. '+esc(l.title)+'</a><div class="bars"><div class="barline"><span>Reading</span><div class="bar"><i style="width:'+pct(s.rd,s.secs)+'%"></i></div><span class="num">'+s.rd+'/'+s.secs+'</span></div><div class="barline"><span>Quiz</span><div class="bar"><i class="b2" style="width:'+pct(s.ok,s.nq)+'%"></i></div><span class="num">'+s.ok+'/'+s.nq+'</span></div></div></div><span class="num" style="font-weight:600">'+s.pct+'%</span></div>'}).join('')+'</div>'
- +'<div><div class="panel"><div class="eyebrow">To revisit</div><div class="weak" style="margin-top:8px">'+weak+'</div></div>'
+ +'<div>'+(MOCK?mockPanel():'')+'<div class="panel"><div class="eyebrow">To revisit</div><div class="weak" style="margin-top:8px">'+weak+'</div></div>'
  +'<div class="panel" style="margin-top:14px"><div class="eyebrow">Your progress data</div><p class="hint">Saved only in this browser. Copy the text to keep a backup or move it to another device; paste and load to restore.</p><div class="pill-row"><button class="btn small" data-act="export">Show / copy</button><button class="btn small" data-act="import">Paste &amp; load</button><button class="btn small ghost" data-act="reset">Reset all</button></div><div id="io"></div></div></div></div>';
 }
 function numWord(n){const w=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];return w[n]||String(n)}
@@ -148,21 +148,20 @@ function quiz(){
  if(run&&run.ids.length)return renderQ();
  const opts='<option value="all">All lectures</option>'+LECTURES.map(l=>'<option value="'+l.id+'"'+(pendingLec===l.id?' selected':'')+'>'+l.num+'. '+esc(l.short)+'</option>').join('');
  view.innerHTML='<div class="eyebrow">Practice</div><h2>Quiz</h2><p class="lead">Multiple choice is graded automatically; worked questions show the solution and you grade yourself. Every question carries a tag saying where it was asked before.</p>'
- +'<div class="panel"><div class="qsetup"><label>Lecture<select id="qlec">'+opts+'</select></label><label>Which questions<select id="qfilter"><option value="all">All</option>'+(Object.values(SOURCES).some(s=>s.asked)?'<option value="asked">'+esc(COURSE.askedFilter||'Asked before only')+'</option>':'')+Object.entries(SOURCES).filter(([k,s])=>s.filter&&Q.some(q=>q.src.some(x=>x.k===k))).map(([k,s])=>'<option value="src:'+k+'">'+esc(s.filter)+'</option>').join('')+'<option value="new">Not yet mastered</option><option value="bad">Missed last time</option></select></label><label>Order<select id="qorder"><option value="seq">In order</option><option value="rnd">Shuffled</option></select></label><button class="btn primary" data-act="start">Start</button></div><p class="hint" id="qcount" style="margin:10px 0 0"></p></div>';
+ +'<div class="panel"><div class="qsetup"><label>Lecture<select id="qlec">'+opts+'</select></label><label>Which questions<select id="qfilter"><option value="all">All</option>'+(Object.values(SOURCES).some(s=>s.asked)?'<option value="asked">'+esc(COURSE.askedFilter||'Asked before only')+'</option>':'')+Object.entries(SOURCES).filter(([k,s])=>s.filter&&Q.some(q=>q.src.some(x=>x.k===k))).map(([k,s])=>'<option value="src:'+k+'">'+esc(s.filter)+'</option>').join('')+''+(Q.some(q=>['multi','order','match'].includes(q.type))?'<option value="special">Multiple-answer, order and matching only</option>':'')+'<option value="new">Not yet mastered</option><option value="bad">Missed last time</option></select></label><label>Order<select id="qorder"><option value="seq">In order</option><option value="rnd">Shuffled</option></select></label><button class="btn primary" data-act="start">Start</button></div><p class="hint" id="qcount" style="margin:10px 0 0"></p></div>';
  pendingLec='all';
  const upd=()=>{document.getElementById('qcount').textContent=pool().length+' questions selected'};
  ['qlec','qfilter','qorder'].forEach(id=>document.getElementById(id).addEventListener('change',upd));upd();
 }
 function pool(){const lec=document.getElementById('qlec').value,f=document.getElementById('qfilter').value,o=document.getElementById('qorder').value;
- let ids=Q.filter(q=>lec==='all'||q.lec===lec).filter(q=>f==='all'||(f==='asked'&&asked(q))||(f.startsWith('src:')&&q.src.some(s=>s.k===f.slice(4)))||(f==='new'&&status(q)!=='ok')||(f==='bad'&&status(q)==='bad')).map(q=>q.id);
+ let ids=Q.filter(q=>lec==='all'||q.lec===lec).filter(q=>f==='all'||(f==='asked'&&asked(q))||(f.startsWith('src:')&&q.src.some(s=>s.k===f.slice(4)))||(f==='special'&&['multi','order','match'].includes(q.type))||(f==='new'&&status(q)!=='ok')||(f==='bad'&&status(q)==='bad')).map(q=>q.id);
  if(o==='rnd')ids=ids.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);return ids}
 function startRun(ids){if(!ids.length){toast('No questions match');return}run={ids,i:0,answered:{}};renderQ()}
 function renderQ(){
  const q=qById[run.ids[run.i]];const done=run.answered[q.id];
  let body='<div class="qcard"><div class="qhead"><span class="num hint">Question '+(run.i+1)+' / '+run.ids.length+' · Lecture '+byId[q.lec].num+'</span>'+tags(q)+'</div><div class="qprompt">'+q.q+'</div>';
- if(q.type==='mc'){run.perm=run.perm||{};if(!run.perm[q.id])run.perm[q.id]=q.o.map((_,k)=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-  body+='<div class="opts">'+run.perm[q.id].map(k=>'<button class="opt'+(done?(k===q.ans?' right':(run.pick===k?' wrong':'')):'')+'" data-pick="'+k+'" '+(done?'disabled':'')+'>'+q.o[k]+'</button>').join('')+'</div>';
-  if(done)body+='<div class="verdict '+done+'">'+(done==='ok'?'Correct.':'Not quite.')+'</div><div class="explain">'+q.a+'</div>'}
+ if(q.type!=='open'){body+=answerHTML(q,run,!!done);
+  if(done)body+=verdict(grade(q,run.resp[q.id]))+'<div class="explain">'+q.a+'</div>';else if(q.type!=='mc')body+='<div class="qfoot"><button class="btn primary" data-act="check">Check</button></div>'}
  else{body+=run.reveal?'<div class="explain"><b>Solution</b><br>'+q.a+'</div>'+(done?'<div class="verdict '+done+'">'+(done==='ok'?'Marked as understood.':'Marked to revisit.')+'</div>':'<div class="qfoot"><span class="hint">Did you get it?</span><button class="btn small" data-self="ok">Yes, I had it</button><button class="btn small" data-self="bad">Not yet</button></div>'):'<div class="qfoot"><button class="btn primary" data-act="reveal">Show solution</button><span class="hint">Work it out on paper first.</span></div>'}
  body+='<div class="qfoot">'+(run.i>0?'<button class="btn small" data-act="prev">Previous</button>':'')+(run.i<run.ids.length-1?'<button class="btn small '+(done?'primary':'')+'" data-act="next">Next</button>':'<button class="btn small primary" data-act="finish">Finish</button>')+'<button class="btn small ghost" data-act="quit">Quit run</button></div></div>';
  view.innerHTML='<div class="eyebrow">Practice</div><h2>Quiz</h2>'+body;typeset(view);
@@ -178,12 +177,77 @@ function exam(){
  +groups.map(([k,n])=>{const qs=Q.filter(q=>q.src[0].k===k);const m=qs.filter(q=>status(q)==='ok').length;return '<div class="panel" style="margin-top:14px"><div class="qhead"><h3 style="margin:0">'+n+'</h3><span class="num hint">'+m+'/'+qs.length+' mastered</span></div><div class="bar" style="margin:8px 0 6px"><i style="width:'+pct(m,qs.length)+'%"></i></div>'+qs.map(q=>'<div class="bankrow"><span class="ref tag '+k+'">'+esc(q.src[0].r)+'</span><span class="q">'+q.q+'</span>'+statusTag(q)+'<a class="btn small" href="#quiz" data-practice="'+q.id+'">Practise</a></div>').join('')+'</div>'}).join('');
 }
 
+// ---------- answering and grading (all question types) ----------
+// mc: o + ans (index) · multi: o + ans [indices] · order: o in the correct order · match: o [[left,right],...] + x [extra rights]
+function shuf(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function choicesOf(q){return [...new Set(q.o.map(p=>p[1]).concat(q.x||[]))]}
+function permOf(R,q){R.perm=R.perm||{};if(!R.perm[q.id]){const n=q.type==='match'?choicesOf(q).length:q.o.length;let p=shuf(n);if(q.type==='order')while(p.every((k,i)=>k===i))p=shuf(n);R.perm[q.id]=p}return R.perm[q.id]}
+function answered(q,r){if(r===undefined||r===null)return false;if(q.type==='mc')return true;if(q.type==='match')return Object.keys(r).length>0;return r.length>0}
+function complete(q,r){if(!answered(q,r))return false;if(q.type==='order')return r.length===q.o.length;if(q.type==='match')return Object.keys(r).length===q.o.length;return true}
+function grade(q,r){if(!answered(q,r))return 0;
+ if(q.type==='mc')return r===q.ans?1:0;
+ if(q.type==='multi'){const h=r.filter(k=>q.ans.includes(k)).length;return Math.max(0,(h-(r.length-h))/q.ans.length)}
+ if(q.type==='order')return q.o.filter((_,k)=>r[k]===k).length/q.o.length;
+ if(q.type==='match'){const c=choicesOf(q);return q.o.filter((p,i)=>c[r[i]]===p[1]).length/q.o.length}
+ return 0}
+function kindHint(q){return q.type==='multi'?'Several answers can be right: select all of them.':q.type==='order'?'Tap the steps in the right order. Tap a step again to take it back.':q.type==='match'?'Choose the matching option in every row.':''}
+function answerHTML(q,R,done){const p=permOf(R,q);const r=(R.resp||{})[q.id];const kh=kindHint(q);let h=kh?'<p class="hint qkind">'+kh+'</p>':'';
+ if(q.type==='mc')return h+'<div class="opts">'+p.map(k=>'<button class="opt'+(done?(k===q.ans?' right':(r===k?' wrong':'')):(r===k?' sel':''))+'" data-pick="'+k+'" '+(done?'disabled':'')+' aria-pressed="'+(r===k)+'">'+q.o[k]+'</button>').join('')+'</div>';
+ if(q.type==='multi'){const s=r||[];return h+'<div class="opts multi">'+p.map(k=>{const on=s.includes(k),ok=q.ans.includes(k);return '<button class="opt'+(done?(ok?' right':(on?' wrong':'')):(on?' sel':''))+'" data-pick="'+k+'" '+(done?'disabled':'')+' aria-pressed="'+on+'"><span class="box">'+(on?'✓':'')+'</span><span>'+q.o[k]+(done&&ok&&!on?' <em class="hint">(missed)</em>':'')+'</span></button>'}).join('')+'</div>'}
+ if(q.type==='order'){const s=r||[];const list=done?q.o.map((_,k)=>k):p;return h+'<div class="opts multi">'+list.map(k=>{const pos=s.indexOf(k);return '<button class="opt'+(done?(pos===k?' right':' wrong'):(pos>=0?' sel':''))+'" data-ord="'+k+'" '+(done?'disabled':'')+'><span class="box">'+(done?k+1:(pos>=0?pos+1:''))+'</span><span>'+q.o[k]+(done&&pos!==k?' <em class="hint">('+(pos>=0?'you had this at '+(pos+1):'not placed')+')</em>':'')+'</span></button>'}).join('')+'</div>'}
+ if(q.type==='match'){const s=r||{},c=choicesOf(q);return h+'<div class="matches">'+q.o.map((pr,i)=>{const good=c[s[i]]===pr[1];return '<label class="mrow'+(done?(good?' right':' wrong'):'')+'"><span>'+pr[0]+'</span><select data-m="'+i+'" '+(done?'disabled':'')+'><option value="">Choose…</option>'+p.map(k=>'<option value="'+k+'"'+(s[i]===k?' selected':'')+'>'+esc(c[k])+'</option>').join('')+'</select>'+(done&&!good?'<em class="fix">→ '+esc(pr[1])+'</em>':'')+'</label>'}).join('')+'</div>'}
+ return h}
+function verdict(g){return g===1?'<div class="verdict ok">Correct.</div>':g>0?'<div class="verdict part">Partly right ('+Math.round(100*g)+'%).</div>':'<div class="verdict bad">Not quite.</div>'}
+function toggleResp(R,q,k){R.resp=R.resp||{};if(q.type==='mc'){R.resp[q.id]=k;return}const s=(R.resp[q.id]||[]).slice();const i=s.indexOf(k);if(i>=0)s.splice(i,1);else s.push(k);R.resp[q.id]=s}
+
+// ---------- mock exam (only when course.json has "mock") ----------
+// mock: {questions, minutes, pass (%), points (per question), dist {lecture id: number of questions}, short (questions in the short version), note}
+const MOCK=COURSE.mock||null;
+if(MOCK){VIEWS.mock=mock;const a=document.createElement('a');a.href='#mock';a.dataset.v='mock';a.textContent='Mock exam';document.querySelector('#nav a[data-v="quiz"]').after(a)}
+function mockIds(n){const tot=Object.values(MOCK.dist).reduce((a,b)=>a+b,0);const rows=Object.entries(MOCK.dist).map(([l,d])=>({l,w:d*n/tot}));rows.forEach(r=>{r.n=Math.floor(r.w+1e-9)});let left=n-rows.reduce((a,r)=>a+r.n,0);rows.slice().sort((a,b)=>(b.w-b.n)-(a.w-a.n)).forEach(r=>{if(left>0){r.n++;left--}});
+ const seen=S.mockSeen||{};const ids=rows.flatMap(r=>Q.filter(q=>q.lec===r.l&&q.type!=='open').map(q=>[seen[q.id]||0,Math.random(),q.id]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,r.n).map(x=>x[2]));
+ return shuf(ids.length).map(i=>ids[i])}
+function mockStart(n,timed){const ids=mockIds(n);S.mockSeen=S.mockSeen||{};ids.forEach(id=>S.mockSeen[id]=(S.mockSeen[id]||0)+1);S.mockRun={ids,i:0,resp:{},perm:{},flag:{},used:0,limit:timed?Math.round(MOCK.minutes*60*n/MOCK.questions):0,at:Date.now()};mockLast=Date.now();save();mock();typeset(view)}
+function clock(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+let mockLast=Date.now(),mockAsk=false;
+setInterval(()=>{const now=Date.now(),d=(now-mockLast)/1000;mockLast=now;const M=S.mockRun;if(!M||location.hash!=='#mock')return;M.used+=d;const t=document.getElementById('mocktime');if(t){t.textContent=clock(M.limit?M.limit-M.used:M.used);t.classList.toggle('low',!!M.limit&&M.limit-M.used<300)}if(Math.floor(M.used)%5===0)save();if(M.limit&&M.used>=M.limit){toast('Time is up');mockFinish()}},1000);
+function mock(){if(S.mockRun)return mockQ();const h=S.mocks||[];
+ const cnt=Object.entries(MOCK.dist).map(([l,n])=>'<tr><td>'+byId[l].num+'. '+esc(byId[l].title)+'</td><td class="num">'+n+'</td></tr>').join('');
+ view.innerHTML='<div class="eyebrow">Practice</div><h2>Mock exam</h2><p class="lead">'+(MOCK.note||'')+'</p>'
+ +'<div class="grid g2"><div class="panel"><h3 style="margin-top:0">Full mock exam</h3><p>'+MOCK.questions+' questions in '+MOCK.minutes+' minutes, divided over the topics like the real exam. You pass with '+MOCK.pass+'%.</p><div class="pill-row"><button class="btn primary" data-act="mock-full">Start with timer</button><button class="btn" data-act="mock-free">Without timer</button></div>'
+ +(MOCK.short?'<h3>Short version</h3><p>'+MOCK.short+' questions in '+Math.round(MOCK.minutes*MOCK.short/MOCK.questions)+' minutes, same division.</p><div class="pill-row"><button class="btn" data-act="mock-short">Start short version</button></div>':'')
+ +'<p class="hint">The clock stops when you leave this page, and your answers are kept. New exams first use questions you have not had in a mock exam yet.</p></div>'
+ +'<div class="panel"><h3 style="margin-top:0">Your results</h3>'+mockHist(h)+(S.lastMock?'<div class="pill-row"><button class="btn small" data-act="mock-review">Review the last exam</button></div>':'')+'<h3>Questions per topic</h3><div class="tablewrap"><table><tbody>'+cnt+'</tbody></table></div></div></div>'}
+function mockHist(h){return h.length?h.slice(-6).reverse().map(m=>'<div class="cover"><span class="tag '+(m.pct>=MOCK.pass?'ok':'bad')+'">'+new Date(m.at).toLocaleDateString(COURSE.lang||undefined,{day:'numeric',month:'short'})+' · '+m.n+' questions</span><div class="bar"><i style="width:'+m.pct+'%"></i></div><span class="num">'+m.pct+'%</span></div>').join(''):'<p class="hint">No mock exam finished yet.</p>'}
+function mockQ(){const M=S.mockRun,q=qById[M.ids[M.i]];const nAns=M.ids.filter(id=>answered(qById[id],M.resp[id])).length;
+ view.innerHTML='<div class="mocktop"><div><div class="eyebrow">Mock exam</div><b>Question '+(M.i+1)+' / '+M.ids.length+'</b> <span class="hint">'+nAns+' answered</span></div><div class="mocktime num" id="mocktime">'+clock(M.limit?M.limit-M.used:M.used)+'</div></div>'
+ +'<div class="qcard mockcard"><div class="qprompt">'+q.q+'</div>'+answerHTML(q,M,false)
+ +'<div class="qfoot"><button class="btn small" data-act="mock-prev" '+(M.i?'':'disabled')+'>Previous</button><button class="btn small primary" data-act="mock-next" '+(M.i<M.ids.length-1?'':'disabled')+'>Next</button><button class="btn small ghost" data-act="mock-flag" aria-pressed="'+!!M.flag[q.id]+'">'+(M.flag[q.id]?'⚑ Flagged':'⚐ Flag for later')+'</button></div></div>'
+ +'<div class="mockgrid">'+M.ids.map((id,i)=>'<button class="'+(i===M.i?'cur ':'')+(answered(qById[id],M.resp[id])?'ans ':'')+(M.flag[id]?'flag':'')+'" data-mq="'+i+'" title="Question '+(i+1)+'">'+(i+1)+'</button>').join('')+'</div>'
+ +(mockAsk?'<div class="panel"><p>'+(nAns<M.ids.length?(M.ids.length-nAns)+' questions are still open and will score 0 points. ':'')+'Hand in the exam now?</p><div class="pill-row"><button class="btn primary small" data-act="mock-finish">Yes, hand in</button><button class="btn small" data-act="mock-keep">Continue</button></div></div>':'<div class="pill-row"><button class="btn small" data-act="mock-ask">Hand in the exam</button><button class="btn small ghost" data-act="mock-stop">Stop without result</button></div>')}
+function mockFinish(){const M=S.mockRun;if(!M)return;mockAsk=false;const per={};let pts=0;M.ids.forEach(id=>{const q=qById[id],g=grade(q,M.resp[id]);const p=per[q.lec]=per[q.lec]||[0,0];p[0]+=g;p[1]++;pts+=g;if(answered(q,M.resp[id]))record(q,g===1?'ok':'bad')});
+ const res={at:Date.now(),n:M.ids.length,pts:Math.round(pts*MOCK.points),pct:Math.floor(100*pts/M.ids.length+1e-9),per,used:M.used};
+ S.mocks=(S.mocks||[]).concat([{at:res.at,n:res.n,pts:res.pts,pct:res.pct,per}]).slice(-30);S.lastMock=Object.assign({ids:M.ids,resp:M.resp,perm:M.perm},res);delete S.mockRun;save();if(location.hash==='#mock'){mockReview();typeset(view);window.scrollTo({top:0})}}
+function mockReview(){const M=S.lastMock;const pass=M.pct>=MOCK.pass;const miss=M.ids.filter(id=>grade(qById[id],M.resp[id])<1);
+ view.innerHTML='<div class="eyebrow">Mock exam</div><h2>'+(pass?'Passed':'Not passed yet')+'</h2><div class="grid g2"><div class="panel"><div class="stat">'+ring(M.pct)+'<div><div style="font-size:1.3rem;font-weight:600">'+M.pts+' of '+M.n*MOCK.points+' points</div><div class="hint">Needed: '+MOCK.pass+'% ('+Math.ceil(M.n*MOCK.points*MOCK.pass/100)+' points) · time used '+clock(M.used)+'</div></div></div><div class="pill-row" style="margin-top:14px">'+(miss.length?'<button class="btn primary small" data-act="mock-drill">Practise the '+miss.length+' missed questions</button>':'')+'<button class="btn small" data-act="mock-new">New mock exam</button></div><p class="hint">Partly right answers count in proportion here: wrong picks cancel out right ones. The real exam may score some question types differently.</p></div>'
+ +'<div class="panel"><div class="eyebrow">Per topic</div>'+Object.keys(MOCK.dist).filter(l=>M.per[l]).map(l=>{const p=M.per[l],v=pct(p[0],p[1]);return '<div class="cover topic"><a href="#lectures" data-golec="'+l+'">'+byId[l].num+'. '+esc(byId[l].short)+'</a><div class="bar"><i style="width:'+v+'%'+(v<MOCK.pass?';background:var(--bad)':'')+'"></i></div><span class="num">'+(Math.round(p[0]*10)/10).toLocaleString(COURSE.lang||'en')+'/'+p[1]+'</span></div>'}).join('')+'</div></div>'
+ +'<h3>All questions</h3><div class="panel">'+M.ids.map((id,i)=>{const q=qById[id],g=grade(q,M.resp[id]);return '<details class="rev"><summary><span class="tag '+(g===1?'ok':g>0?'rec':'bad')+'">'+(g===1?'✓':g>0?'½':'✗')+' '+(i+1)+'</span> '+shortQ(q)+'</summary><div class="qprompt">'+q.q+'</div>'+answerHTML(q,M,true)+(answered(q,M.resp[id])?'':'<div class="verdict bad">Not answered.</div>')+'<div class="explain">'+q.a+'</div><p><a class="btn small" href="#lectures" data-gosec="'+qsec(q)+'">Read this part again</a></p></details>'}).join('')+'</div>'}
+function mockPanel(){const h=S.mocks||[];return '<div class="panel" style="margin-bottom:14px"><div class="eyebrow">Mock exam</div>'+(h.length?mockHist(h):'<p class="hint">'+MOCK.questions+' questions in '+MOCK.minutes+' minutes, like the real exam.</p>')+'<div class="pill-row"><a class="btn small primary" href="#mock">'+(S.mockRun?'Continue the mock exam':'Go to the mock exam')+'</a></div></div>'}
+function mockAct(a){const M=S.mockRun;
+ if(a==='mock-full')mockStart(MOCK.questions,true);else if(a==='mock-free')mockStart(MOCK.questions,false);else if(a==='mock-short')mockStart(MOCK.short,true);
+ else if(a==='mock-review'){mockReview();typeset(view);window.scrollTo({top:0})}else if(a==='mock-new'){mock();typeset(view)}
+ else if(a==='mock-drill'){const L=S.lastMock;run={ids:L.ids.filter(id=>grade(qById[id],L.resp[id])<1),i:0,answered:{}};location.hash='#quiz'}
+ else if(!M)return;
+ else if(a==='mock-finish')mockFinish();
+ else{if(a==='mock-prev'&&M.i>0)M.i--;else if(a==='mock-next'&&M.i<M.ids.length-1)M.i++;else if(a==='mock-flag'){const id=M.ids[M.i];M.flag[id]=!M.flag[id]}else if(a==='mock-ask')mockAsk=true;else if(a==='mock-keep')mockAsk=false;else if(a==='mock-stop'){delete S.mockRun;mockAsk=false}save();mock();typeset(view)}}
+
 // ---------- events ----------
+view.addEventListener('change',e=>{const s=e.target.closest('select[data-m]');if(!s)return;const inMock=location.hash==='#mock';const R=inMock?S.mockRun:run;if(!R)return;const id=R.ids[R.i];R.resp=R.resp||{};const r=Object.assign({},R.resp[id]);if(s.value==='')delete r[s.dataset.m];else r[s.dataset.m]=+s.value;R.resp[id]=r;if(inMock){save();const b=document.querySelector('.mockgrid .cur');if(b)b.classList.toggle('ans',answered(qById[id],r))}});
 view.addEventListener('click',e=>{
  const ln=e.target.closest('.secnav .lines');if(ln){ln.parentNode.classList.toggle('open');return}
  const fg=e.target.closest('figure.slide[data-fig]');if(fg){openFig(fg);return}
  const dfn=e.target.closest('dfn.term');if(dfn){e.preventDefault();openTerm(dfn);return}
- const t=e.target.closest('[data-sdot],[data-secdot],[data-navdot],[data-ldot],#lecstat,[data-lec],[data-jump],[data-golec],[data-quizlec],[data-practice],[data-pick],[data-self],[data-act],[data-toggle],[data-jumpdef]');if(!t)return;
+ const t=e.target.closest('[data-sdot],[data-secdot],[data-navdot],[data-ldot],#lecstat,[data-lec],[data-jump],[data-golec],[data-quizlec],[data-practice],[data-pick],[data-ord],[data-mq],[data-gosec],[data-self],[data-act],[data-toggle],[data-jumpdef]');if(!t)return;
  if(t.dataset.toggle){const p=document.getElementById(t.dataset.toggle);p.hidden=!p.hidden;if(!p.hidden){typeset(p);p.scrollIntoView({behavior:'smooth',block:'start'})}return}
  if(t.dataset.jumpdef){e.preventDefault();jumpTo(t.dataset.jumpdef,t.dataset.sec);return}
  if(t.dataset.lec){e.preventDefault();renderLecture(byId[t.dataset.lec],{push:true});window.scrollTo({top:0});return}
@@ -194,13 +258,19 @@ view.addEventListener('click',e=>{
  if(t.dataset.golec){S.lastLec=t.dataset.golec;save();return}
  if(t.dataset.quizlec){pendingLec=t.dataset.quizlec;run=null;return}
  if(t.dataset.practice){pendingSingle=t.dataset.practice;run=null;if(location.hash==='#quiz')quiz();return}
- if(t.dataset.pick!==undefined){const q=qById[run.ids[run.i]];if(run.answered[q.id])return;const k=+t.dataset.pick;run.pick=k;const res=k===q.ans?'ok':'bad';run.answered[q.id]=res;record(q,res);renderQ();return}
+ if(t.dataset.pick!==undefined||t.dataset.ord!==undefined){const k=+(t.dataset.pick!==undefined?t.dataset.pick:t.dataset.ord);
+  if(location.hash==='#mock'){const M=S.mockRun;if(!M)return;toggleResp(M,qById[M.ids[M.i]],k);save();mock();typeset(view);return}
+  const q=qById[run.ids[run.i]];if(run.answered[q.id])return;toggleResp(run,q,k);if(q.type==='mc'){const res=k===q.ans?'ok':'bad';run.answered[q.id]=res;record(q,res)}renderQ();return}
+ if(t.dataset.mq!==undefined){S.mockRun.i=+t.dataset.mq;save();mock();typeset(view);return}
+ if(t.dataset.gosec){e.preventDefault();jumpTo(t.dataset.gosec,t.dataset.gosec);return}
  if(t.dataset.self){const q=qById[run.ids[run.i]];run.answered[q.id]=t.dataset.self;record(q,t.dataset.self);renderQ();return}
  const a=t.dataset.act;
+ if(a&&a.startsWith('mock-')){mockAct(a);return}
  if(a==='start')startRun(pool());
+ else if(a==='check'){const q=qById[run.ids[run.i]],r=(run.resp||{})[q.id];if(!complete(q,r)){toast(q.type==='multi'?'Select at least one answer':'Complete every row first');return}const res=grade(q,r)===1?'ok':'bad';run.answered[q.id]=res;record(q,res);renderQ()}
  else if(a==='reveal'){run.reveal=true;renderQ()}
- else if(a==='next'){run.i++;run.reveal=false;run.pick=null;renderQ();window.scrollTo({top:0})}
- else if(a==='prev'){run.i--;run.reveal=!!run.answered[run.ids[run.i]];run.pick=null;renderQ()}
+ else if(a==='next'){run.i++;run.reveal=false;renderQ();window.scrollTo({top:0})}
+ else if(a==='prev'){run.i--;run.reveal=!!run.answered[run.ids[run.i]];renderQ()}
  else if(a==='finish')finish();
  else if(a==='quit'){run=null;quiz();typeset(view)}
  else if(a==='again'){run=null;quiz();typeset(view)}

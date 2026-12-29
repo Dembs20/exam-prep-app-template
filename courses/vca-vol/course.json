@@ -1,0 +1,71 @@
+{
+  "title": "VCA-VOL Examentraining",
+  "subtitle": "VOL-VCA · Nederland · voor leidinggevenden",
+  "lang": "nl",
+  "storageKey": "vcavol",
+  "standaloneName": "VCA_VOL_Examentraining.html",
+  "logoSvg": "<svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><path d=\"M16 62 A34 34 0 0 1 84 62 Z\" fill=\"var(--accent)\"/><path d=\"M43 30 L43 14 Q50 10 57 14 L57 30\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M8 66 H92\" stroke=\"currentColor\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M30 34 V52 M70 34 V52\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>",
+  "content": [
+    "figures.js",
+    "hoofdstukken-1-4.js",
+    "hoofdstukken-5-8.js",
+    "hoofdstukken-9-12.js",
+    "vragen-bundel.js",
+    "vragen-extra-1.js",
+    "vragen-extra-2.js",
+    "vragen.js",
+    "widgets.js",
+    "figexpl.js",
+    "summaries.js"
+  ],
+  "defSearchHint": "Zoek een begrip, bijv. LMRA of vlampunt",
+  "askedFilter": "Alleen vragen uit de bundel",
+  "mock": {
+    "questions": 60,
+    "minutes": 60,
+    "pass": 65,
+    "points": 100,
+    "short": 20,
+    "dist": {
+      "l1": 9,
+      "l2": 5,
+      "l3": 8,
+      "l4": 5,
+      "l5": 6,
+      "l6": 4,
+      "l7": 4,
+      "l8": 6,
+      "l9": 6,
+      "l10": 4,
+      "l11": 3
+    },
+    "note": "Oefen onder examendruk: geen uitleg tussendoor, wel terugbladeren en vragen markeren. Haal je steeds meer dan 75%, dan ben je er klaar voor."
+  },
+  "sources": {
+    "exam": {
+      "cover": "Oefenvragen",
+      "from": "oefenvragen uit de bundel",
+      "bank": "Oefenvragen uit de bundel",
+      "bankCount": true,
+      "asked": true
+    },
+    "hw": {
+      "cover": "Verdieping",
+      "from": "verdiepingsvragen uit de bundel",
+      "bank": "Verdiepingsvragen uit de bundel",
+      "bankCount": true,
+      "asked": true
+    },
+    "lec": {
+      "cover": "Extra vragen",
+      "from": "extra vragen bij de theorie",
+      "bank": "Extra vragen bij de theorie",
+      "bankCount": true
+    }
+  },
+  "aliases": {
+    "riampe": "rie"
+  },
+  "defSections": {},
+  "search": "Examentraining voor VCA-VOL (VOL-VCA) in het Nederlands. Twaalf hoofdstukken met uitleg, tekeningen en schuifjes, een begrippenlijst, 174 oefenvragen met uitleg en een proefexamen van 60 vragen met klok. Ook bekend als VCA 2, VCA voor operationeel leidinggevenden, oefenexamen of quiz."
+}

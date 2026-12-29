@@ -15,6 +15,9 @@ for a complete course.
 | logoSvg | inline `<svg viewBox="0 0 100 100">` for the header; use `currentColor` and `var(--accent)` |
 | content | content files in load order (figures first, then lectures, questions, widgets, figexpl, summaries) |
 | defSearchHint | placeholder of the definitions search box |
+| lang | interface language, default `en`; `nl` uses `engine/lang/nl.json` (see below) |
+| mock | optional mock exam: `questions`, `minutes`, `pass` (%), `points` (per question), `short` (size of the short version), `dist` (lecture id → number of questions, must add up to `questions`) and `note` (intro text). Adds the Mock exam tab |
+| search | optional description of the app for the published page (`claude:search` meta tag) |
 | askedFilter | label of the quiz filter "asked before only" (questions whose first source has `asked: true`) |
 | sources | the four question source kinds `exam`, `hw`, `lec`, `rec` (fixed kinds; they have colours in the CSS) with: `cover` (dashboard coverage label), `from` (dashboard sentence, e.g. "from the exam-prep set"), `filter` (quiz filter label), `bank` (exam-bank group title), `bankCount` (add "(n questions)"), `asked` (counts as asked before) |
 | aliases | normalised term → normalised definition title, for `<dfn>` words that differ from the definition title. Normalised = lower case, letters only, LaTeX removed: "Nyquist–Shannon sampling theorem" → `nyquistshannonsamplingtheorem` |
@@ -61,6 +64,22 @@ LECTURES.push({id:'l1', num:1, title:'Introduction and representation of network
 - Conventions: ids `eNN` exam set, `hNN` homework/exercise sessions, `cNN` lecture concept checks, `rNN` from
   recordings. Always give `sec` so "Go to part" works.
 - Write the correct option first and keep `ans:0` (options are shuffled on screen).
+
+### Question types
+| type | fields | graded |
+|---|---|---|
+| `mc` | `o` options, `ans:0` | on click |
+| `multi` | `o` options (right ones first), `ans:[0,1]` indices of all right options | right picks minus wrong picks |
+| `order` | `o` steps **in the right order** (shown shuffled) | share of steps in the right place |
+| `match` | `o:[['left','right'],...]`, optional `x:['extra right option']`; right-hand texts are plain text and may repeat (matrix question) | share of right rows |
+| `open` | `q`, `a` | by the student; never used in the mock exam |
+
+Keep wrong options about as long as the right one: a longest-is-right pattern gives answers away.
+
+## Interface language: `engine/lang/<lang>.json`
+`{part: [[english text, translation], ...]}` for the parts head, settings and app. build.py replaces every entry and stops
+when an English text no longer exists, so update the table when you change a text in the engine. No single quotes in
+translations (they sit inside JavaScript strings).
 
 ## Figures: `const FIGS={id:'data:image/jpeg;base64,...'}`
 Written by `tools/crop_slides.py`; keep its spec next to it (`figures.spec.json`).
